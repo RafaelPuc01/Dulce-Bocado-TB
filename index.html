@@ -271,12 +271,16 @@
         }
         .btn:active { box-shadow: var(--neu-shadow-pressed); transform: translateY(1px); }
         .btn-primary {
-            background: linear-gradient(135deg, #f0b069 0%, #d97762 100%); color: var(--white);
+            background: linear-gradient(135deg, #f0b069 0%, #d97762 100%); color: white;
             box-shadow: 0 5px 15px rgba(217, 119, 98, 0.35);
         }
         .btn-danger { background: linear-gradient(135deg, #ff7675 0%, #d63031 100%); color: white; }
         .btn-success { background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%); color: white; }
-        .btn-whatsapp { background: linear-gradient(135deg, #25d366 0%, #128c7e 100%); color: white; }
+        .btn-liquidar {
+            background: linear-gradient(135deg, #f1c40f 0%, #e67e22 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(230, 126, 34, 0.3);
+        }
 
         .filters { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
         .search-box { flex: 1; min-width: 200px; position: relative; }
@@ -306,12 +310,28 @@
         .pedido-date {
             background: linear-gradient(135deg, #f0b069 0%, #d97762 100%); color: white;
             padding: 5px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: 700;
-            box-shadow: 0 3px 10px rgba(217, 119, 98, 0.3); display: inline-block; margin-bottom: 5px;
+            box-shadow: 0 3px 10px rgba(217, 119, 98, 0.3); display: inline-block; margin-bottom: 6px;
         }
 
         .status-badge {
             display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px;
             border-radius: 50px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+        }
+        .status-select {
+            width: auto;
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: var(--neu-shadow-flat);
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .status-select:focus {
+            box-shadow: var(--neu-shadow-pressed);
         }
         .status-pendiente { background: rgba(241, 196, 15, 0.2); color: #d35400; }
         .status-horneado { background: rgba(230, 126, 34, 0.2); color: #d35400; }
@@ -319,6 +339,13 @@
         .status-listo { background: rgba(155, 89, 182, 0.2); color: #8e44ad; }
         .status-entregado { background: rgba(39, 174, 96, 0.2); color: #27ae60; }
         .status-cancelado { background: rgba(231, 76, 60, 0.2); color: #c0392b; }
+
+        [data-theme="dark"] .status-pendiente { background: rgba(241, 196, 15, 0.22); color: #f7dc6f; }
+        [data-theme="dark"] .status-horneado { background: rgba(230, 126, 34, 0.22); color: #f5b041; }
+        [data-theme="dark"] .status-ensamblado { background: rgba(52, 152, 219, 0.22); color: #85c1e9; }
+        [data-theme="dark"] .status-listo { background: rgba(155, 89, 182, 0.22); color: #d2b4de; }
+        [data-theme="dark"] .status-entregado { background: rgba(39, 174, 96, 0.22); color: #82e0aa; }
+        [data-theme="dark"] .status-cancelado { background: rgba(231, 76, 60, 0.22); color: #f1948a; }
 
         .ticket-finance {
             background: var(--surface); border-radius: var(--radius-sm); padding: 14px 18px;
@@ -505,9 +532,9 @@
                     <div class="welcome-feature-desc">Fotos de referencia y detalles</div>
                 </div>
                 <div class="welcome-feature">
-                    <div class="welcome-feature-icon">💬</div>
-                    <div class="welcome-feature-title">WhatsApp</div>
-                    <div class="welcome-feature-desc">Mensajes directos a clientes</div>
+                    <div class="welcome-feature-icon">💰</div>
+                    <div class="welcome-feature-title">Control de Pagos</div>
+                    <div class="welcome-feature-desc">Anticipos, saldos y estados al instante</div>
                 </div>
             </div>
             <button class="btn btn-primary" onclick="app.showConfig()" style="font-size:1rem;padding:14px 34px;">
@@ -885,8 +912,7 @@ const app = {
             this.pedidos = data || [];
             this.preprocesarPedidosPorFecha();
             this.updateTodayBadge();
-            this.currentPage = 1;
-            this.filterPedidos();
+            this.filterPedidos(false);
             this.renderCalendar();
             this.updateStats();
             this.checkNotifications();
@@ -1114,6 +1140,89 @@ const app = {
         return false;
     },
 
+    updateEstadoRapido: async function(id, nuevoEstado, selectEl) {
+        const pedido = this.pedidos.find(p => p.id === id);
+        if (!pedido) return;
+        const estadoAnterior = pedido.estado;
+        if (estadoAnterior === nuevoEstado) return;
+
+        if (selectEl) {
+            selectEl.disabled = true;
+            selectEl.className = `status-select status-${nuevoEstado}`;
+        }
+        const cardEl = document.getElementById(`pedido-card-${id}`);
+        if (cardEl) {
+            cardEl.className = `pedido-card estado-${nuevoEstado}`;
+        }
+
+        try {
+            const { error } = await this.supabaseClient
+                .from('pedidos')
+                .update({ estado: nuevoEstado })
+                .eq('id', id);
+            if (error) throw error;
+
+            pedido.estado = nuevoEstado;
+            this.updateStats();
+            this.updateTodayBadge();
+            this.checkNotifications();
+            this.showNotification(`Estado cambiado a ${this.formatEstado(nuevoEstado)}`);
+        } catch (error) {
+            console.error('Error actualizando estado:', error);
+            if (selectEl) {
+                selectEl.value = estadoAnterior;
+                selectEl.className = `status-select status-${estadoAnterior}`;
+            }
+            if (cardEl) {
+                cardEl.className = `pedido-card estado-${estadoAnterior}`;
+            }
+            this.showNotification('Error al actualizar estado', 'error');
+        } finally {
+            if (selectEl) selectEl.disabled = false;
+        }
+    },
+
+    liquidarPedido: async function(id) {
+        const pedido = this.pedidos.find(p => p.id === id);
+        if (!pedido) return;
+
+        const precioVal = parseFloat(pedido.precio) || 0;
+        const anticipoVal = parseFloat(pedido.anticipo) || 0;
+        const pendienteVal = precioVal - anticipoVal;
+
+        if (pendienteVal <= 0) {
+            this.showNotification('Este pedido ya está liquidado ✓');
+            return;
+        }
+
+        if (!confirm(`¿Registrar el pago restante de $${pendienteVal.toFixed(2)} para ${pedido.cliente} y marcar como liquidado?`)) {
+            return;
+        }
+
+        this.showLoadingOverlay('Registrando liquidación...');
+        try {
+            const { error } = await this.supabaseClient
+                .from('pedidos')
+                .update({ anticipo: precioVal })
+                .eq('id', id);
+            if (error) throw error;
+
+            pedido.anticipo = precioVal;
+            this.renderPedidos(this.filteredPedidos);
+            this.showNotification(`¡Saldo de $${pendienteVal.toFixed(2)} liquidado! 💰`);
+
+            const modal = document.getElementById('modal');
+            if (modal && modal.classList.contains('active')) {
+                this.viewPedido(id);
+            }
+        } catch (error) {
+            console.error('Error al liquidar pedido:', error);
+            this.showNotification('Error al registrar el pago', 'error');
+        } finally {
+            this.hideLoadingOverlay();
+        }
+    },
+
     showLoadingOverlay: function(text) {
         document.querySelector('.loading-text').textContent = text || 'Procesando...';
         document.getElementById('loadingOverlay').classList.add('active');
@@ -1158,6 +1267,7 @@ const app = {
         const anticipoVal = parseFloat(p.anticipo) || 0;
         const pendienteVal = precioVal - anticipoVal;
         const percentPaid = precioVal > 0 ? Math.min(100, Math.round((anticipoVal / precioVal) * 100)) : 0;
+        const tienePendiente = precioVal > 0 && pendienteVal > 0;
 
         let ticketFinanceHtml = '';
         if (precioVal > 0) {
@@ -1179,19 +1289,35 @@ const app = {
             </div>`;
         }
 
-        const whatsappLink = `https://wa.me/52${p.telefono.replace(/\D/g, '')}?text=Hola%20${encodeURIComponent(p.cliente)},%20de%20Dulce%20Bocado%20TB.%20Confirmamos%20su%20pedido%20de%20${encodeURIComponent(p.tipo_producto)}%20para%20el%20${encodeURIComponent(p.fecha_entrega)}${p.hora_entrega ? '%20a%20las%20' + encodeURIComponent(p.hora_entrega) : ''}.%20%C2%BFTodo%20correcto%3F`;
+        const liquidarBtnHtml = tienePendiente
+            ? `<button class="btn btn-liquidar" onclick="app.liquidarPedido(${p.id})"><span>💰</span> Liquidó</button>`
+            : '';
+
+        const estadosOpciones = [
+            { value: 'pendiente', label: '🟡 Pendiente' },
+            { value: 'horneado', label: '🟠 Horneado' },
+            { value: 'ensamblado', label: '🔵 Ensamblado' },
+            { value: 'listo', label: '🟣 Listo' },
+            { value: 'entregado', label: '🟢 Entregado' },
+            { value: 'cancelado', label: '🔴 Cancelado' }
+        ];
+        const selectOptionsHtml = estadosOpciones.map(opt =>
+            `<option value="${opt.value}" ${p.estado === opt.value ? 'selected' : ''}>${opt.label}</option>`
+        ).join('');
 
         return `
-        <div class="pedido-card estado-${this.escapeHtml(p.estado)}">
+        <div class="pedido-card estado-${this.escapeHtml(p.estado)}" id="pedido-card-${p.id}">
             <div class="pedido-header">
                 <div>
                     <div class="pedido-title">${this.escapeHtml(p.cliente)}</div>
                     <div class="pedido-producto">🧁 ${this.escapeHtml(p.tipo_producto)}</div>
                     ${direccionHtml}
                 </div>
-                <div style="text-align:right;">
+                <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;">
                     <div class="pedido-date">📅 ${this.formatDate(p.fecha_entrega)} ${this.escapeHtml(p.hora_entrega || '')}</div>
-                    <div><span class="status-badge status-${this.escapeHtml(p.estado)}">${this.formatEstado(p.estado)}</span></div>
+                    <select class="status-select status-${this.escapeHtml(p.estado)}" aria-label="Cambiar estado" onchange="app.updateEstadoRapido(${p.id}, this.value, this)">
+                        ${selectOptionsHtml}
+                    </select>
                 </div>
             </div>
             
@@ -1204,9 +1330,9 @@ const app = {
             ${tagsHtml}
             ${imagesHtml}
             <div class="pedido-actions">
+                ${liquidarBtnHtml}
                 <button class="btn btn-success" onclick="app.editPedido(${p.id})"><span>✏️</span> Editar</button>
                 <button class="btn btn-primary" onclick="app.viewPedido(${p.id})"><span>👁️</span> Ver</button>
-                <a href="${whatsappLink}" target="_blank" class="btn btn-whatsapp" style="text-decoration:none;"><span>💬</span> WhatsApp</a>
                 <button class="btn" onclick="app.duplicarPedido(${p.id})"><span>📋</span> Copiar</button>
                 <button class="btn btn-danger" onclick="app.confirmDelete(${p.id})"><span>🗑️</span></button>
             </div>
@@ -1226,6 +1352,7 @@ const app = {
             return;
         }
         const totalPages = Math.ceil(pedidosToRender.length / this.itemsPerPage);
+        if (this.currentPage > totalPages) this.currentPage = totalPages;
         const start = (this.currentPage - 1) * this.itemsPerPage;
         const end = start + this.itemsPerPage;
         const pageItems = pedidosToRender.slice(start, end);
@@ -1344,7 +1471,7 @@ const app = {
         this.renderCalendar();
     },
 
-    filterPedidos: function() {
+    filterPedidos: function(resetPage = true) {
         const search = document.getElementById('searchInput').value.toLowerCase().trim();
         const estado = document.getElementById('filterEstado').value;
         const fecha = document.getElementById('filterFecha').value;
@@ -1357,7 +1484,7 @@ const app = {
             const matchFecha = !fecha || p.fecha_entrega === fecha;
             return matchSearch && matchEstado && matchFecha;
         });
-        this.currentPage = 1;
+        if (resetPage) this.currentPage = 1;
         this.renderPedidos(this.filteredPedidos);
     },
 
@@ -1392,8 +1519,11 @@ const app = {
         const precioVal = parseFloat(p.precio) || 0;
         const anticipoVal = parseFloat(p.anticipo) || 0;
         const pendienteVal = precioVal - anticipoVal;
+        const tienePendiente = precioVal > 0 && pendienteVal > 0;
 
-        const whatsappLink = `https://wa.me/52${p.telefono.replace(/\D/g, '')}?text=Hola%20${encodeURIComponent(p.cliente)},%20de%20Dulce%20Bocado%20TB.%20Confirmamos%20su%20pedido%20de%20${encodeURIComponent(p.tipo_producto)}%20para%20el%20${encodeURIComponent(p.fecha_entrega)}${p.hora_entrega ? '%20a%20las%20' + encodeURIComponent(p.hora_entrega) : ''}.%20%C2%BFTodo%20correcto%3F`;
+        const liquidarModalBtn = tienePendiente
+            ? `<button class="btn btn-liquidar" onclick="app.liquidarPedido(${p.id})"><span>💰</span> Liquidó</button>`
+            : '';
 
         document.getElementById('modalBody').innerHTML = `
             <h2 style="margin-bottom:18px;color:var(--text);font-family:'Playfair Display',serif;"><span>🎂</span> Detalle del Pedido</h2>
@@ -1411,7 +1541,7 @@ const app = {
             <div class="form-row">
                 <div class="form-group"><label>Precio Total</label><div style="padding:12px;background:rgba(39,174,96,0.15);border-radius:12px;font-weight:800;color:#27ae60;">$${precioVal.toFixed(2)}</div></div>
                 <div class="form-group"><label>Anticipo</label><div style="padding:12px;background:rgba(52,152,219,0.15);border-radius:12px;font-weight:700;color:#2980b9;">$${anticipoVal.toFixed(2)}</div></div>
-                <div class="form-group"><label>Pendiente</label><div style="padding:12px;background:rgba(231,76,60,0.15);border-radius:12px;font-weight:800;color:#c0392b;">$${pendienteVal.toFixed(2)}</div></div>
+                <div class="form-group"><label>Pendiente</label><div style="padding:12px;background:rgba(231,76,60,0.15);border-radius:12px;font-weight:800;color:#c0392b;">$${Math.max(0, pendienteVal).toFixed(2)}</div></div>
             </div>
 
             <div class="form-group"><label>Descripción / Especificaciones</label><div style="padding:12px;background:var(--surface);box-shadow:var(--neu-shadow-pressed);border-radius:12px;white-space:pre-wrap;line-height:1.5;font-size:0.88rem;">${this.escapeHtml(p.descripcion)}</div></div>
@@ -1419,7 +1549,7 @@ const app = {
             ${tagsHtml}
             ${imagesHtml}
             <div style="margin-top:22px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
-                <a href="${whatsappLink}" target="_blank" class="btn btn-whatsapp" style="text-decoration:none;"><span>💬</span> WhatsApp</a>
+                ${liquidarModalBtn}
                 <button class="btn" onclick="app.closeModal()">Cerrar</button>
                 <button class="btn btn-success" onclick="app.closeModal();app.editPedido(${p.id})"><span>✏️</span> Editar</button>
             </div>`;
