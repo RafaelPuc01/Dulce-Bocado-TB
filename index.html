@@ -203,20 +203,6 @@
             padding: 1px 6px; font-weight: 800; margin-left: 2px; box-shadow: 0 2px 6px rgba(231, 76, 60, 0.4);
         }
 
-        @media (max-width: 768px) {
-            .top-bar-controls { position: relative; justify-content: center; margin-top: 10px; margin-bottom: 10px; }
-            .nav-tabs {
-                position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: 100%; max-width: 100%;
-                border-radius: 22px 22px 0 0; margin: 0; padding: 10px 8px; justify-content: space-around;
-                flex-wrap: nowrap; gap: 6px;
-                box-shadow: 0 -6px 25px rgba(0,0,0,0.08); border-top: 1px solid var(--border-subtle);
-                background: var(--surface);
-            }
-            .nav-btn { flex-direction: column; gap: 2px; font-size: 0.68rem; padding: 6px 8px; border-radius: 14px; flex: 1; text-align: center; }
-            .nav-btn span:first-child { font-size: 1.1rem; }
-            .badge-count { position: absolute; top: 1px; right: 6px; font-size: 0.62rem; padding: 1px 5px; }
-        }
-
         .discreet-footer {
             margin-top: 28px;
             text-align: center;
@@ -323,6 +309,7 @@
         .search-box { flex: 1; min-width: 200px; position: relative; }
         .search-box input { padding-left: 40px; }
         .search-box::before { content: "🔍"; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; opacity: 0.5; }
+        .filter-buttons-group { display: flex; gap: 8px; align-items: center; }
 
         .history-notice {
             display: flex;
@@ -348,6 +335,7 @@
             font-weight: 700;
             cursor: pointer;
             font-family: 'Plus Jakarta Sans', sans-serif;
+            white-space: nowrap;
         }
         .history-toggle-btn:hover {
             background: var(--primary);
@@ -630,6 +618,139 @@
         .pedido-actions button, .pedido-actions a { padding: 8px 16px; font-size: 0.82rem; }
         .btn-delete-safe { margin-left: auto; }
 
+        /* Optimizaciones responsivas exclusivas para celular */
+        @media (max-width: 768px) {
+            body { padding: 12px 10px 92px 10px; }
+
+            header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                text-align: left;
+                margin-bottom: 12px;
+                gap: 8px;
+            }
+            .header-brand { align-items: flex-start; flex: 1; min-width: 0; }
+            .brand-badge {
+                padding: 2px 10px;
+                font-size: 0.62rem;
+                margin-bottom: 3px;
+                letter-spacing: 0.8px;
+            }
+            .logo {
+                font-size: 1.38rem;
+                line-height: 1.15;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 100%;
+            }
+            .tagline { display: none; }
+
+            .top-bar-controls {
+                position: static;
+                margin: 0;
+                gap: 6px;
+                flex-shrink: 0;
+            }
+            .connection-status { padding: 5px 10px; font-size: 0.7rem; gap: 5px; }
+            .theme-toggle { width: 34px; height: 34px; font-size: 0.88rem; }
+
+            .nav-tabs {
+                position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: 100%; max-width: 100%;
+                border-radius: 22px 22px 0 0; margin: 0; padding: 10px 8px; justify-content: space-around;
+                flex-wrap: nowrap; gap: 6px;
+                box-shadow: 0 -6px 25px rgba(0,0,0,0.08); border-top: 1px solid var(--border-subtle);
+                background: var(--surface);
+            }
+            .nav-btn { flex-direction: column; gap: 2px; font-size: 0.68rem; padding: 6px 8px; border-radius: 14px; flex: 1; text-align: center; }
+            .nav-btn span:first-child { font-size: 1.1rem; }
+            .badge-count { position: absolute; top: 1px; right: 6px; font-size: 0.62rem; padding: 1px 5px; }
+
+            #notificationsPanel {
+                padding: 11px 14px !important;
+                margin-bottom: 12px !important;
+                font-size: 0.84rem;
+            }
+
+            /* Menos doble relleno en el contenedor de lista para dar ancho útil a las tarjetas */
+            #lista > .card {
+                padding: 14px 10px;
+                border-radius: 18px;
+            }
+            .card {
+                padding: 18px 14px;
+                margin-bottom: 16px;
+            }
+
+            /* Filtros en cuadrícula compacta de 2 columnas en móvil */
+            .filters {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+            .filters .search-box {
+                grid-column: 1 / -1;
+                min-width: 0;
+            }
+            .filters input,
+            .filters select {
+                padding: 10px 12px;
+                font-size: 0.84rem;
+                min-width: 0 !important;
+                width: 100% !important;
+            }
+            .filters .search-box input {
+                padding-left: 34px;
+            }
+            .filters .search-box::before {
+                left: 11px;
+                font-size: 0.82rem;
+            }
+            .filter-buttons-group {
+                grid-column: 1 / -1;
+                display: flex;
+                gap: 8px;
+            }
+            .filter-buttons-group .btn {
+                flex: 1;
+                padding: 9px 12px;
+                font-size: 0.82rem;
+            }
+            .filter-buttons-group .btn-primary {
+                flex: 0 0 46px;
+                padding: 9px;
+            }
+
+            /* Aviso de historial compacto en una sola fila */
+            .history-notice {
+                flex-wrap: nowrap;
+                padding: 7px 10px;
+                margin-bottom: 12px;
+                font-size: 0.72rem;
+                gap: 6px;
+            }
+            #historyStatusText {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .history-toggle-btn {
+                padding: 4px 9px;
+                font-size: 0.7rem;
+                flex-shrink: 0;
+            }
+
+            .pedido-card {
+                padding: 16px 14px;
+                margin-bottom: 14px;
+            }
+            .pedido-title { font-size: 1.18rem; }
+            .pedido-actions { gap: 6px; }
+            .pedido-actions button, .pedido-actions a { padding: 8px 12px; font-size: 0.79rem; }
+        }
+
         .calendar-wrapper {
             width: 100%;
             overflow-x: auto;
@@ -888,12 +1009,14 @@
                             <option value="cancelado">🔴 Cancelado</option>
                         </select>
                         <input type="date" id="filterFecha" onchange="app.onDateFilterChange()" style="width:auto;">
-                        <button class="btn" onclick="app.clearFilters()"><span>🧹</span> Limpiar</button>
-                        <button class="btn btn-primary" onclick="app.loadPedidos()"><span>🔄</span></button>
+                        <div class="filter-buttons-group">
+                            <button class="btn" onclick="app.clearFilters()"><span>🧹</span> Limpiar</button>
+                            <button class="btn btn-primary" onclick="app.loadPedidos()" title="Actualizar"><span>🔄</span></button>
+                        </div>
                     </div>
                     <div class="history-notice" id="historyNotice">
-                        <span id="historyStatusText">⚡ Mostrando pedidos recientes y próximos (últimos 30 días en adelante)</span>
-                        <button type="button" class="history-toggle-btn" id="historyToggleBtn" onclick="app.toggleFullHistory()">📜 Cargar historial completo</button>
+                        <span id="historyStatusText">⚡ Vista rápida: últimos 30 días en adelante</span>
+                        <button type="button" class="history-toggle-btn" id="historyToggleBtn" onclick="app.toggleFullHistory()">📜 Historial completo</button>
                     </div>
                     <div id="pedidosList">
                         <div class="empty-state"><div class="loading-inline"></div><p style="margin-top:10px;color:var(--text-light);">Cargando pedidos...</p></div>
@@ -1281,11 +1404,11 @@ const app = {
         if (!statusEl || !btnEl) return;
 
         if (this.loadFullHistory) {
-            statusEl.textContent = `📚 Mostrando historial completo (${this.pedidos.length} pedidos en total)`;
-            btnEl.textContent = '⚡ Volver a vista rápida (30 días)';
+            statusEl.textContent = `📚 Historial completo (${this.pedidos.length} pedidos)`;
+            btnEl.textContent = '⚡ Vista rápida';
         } else {
-            statusEl.textContent = '⚡ Mostrando pedidos recientes y próximos (últimos 30 días en adelante)';
-            btnEl.textContent = '📜 Cargar historial completo';
+            statusEl.textContent = '⚡ Vista rápida: últimos 30 días en adelante';
+            btnEl.textContent = '📜 Historial completo';
         }
     },
 
