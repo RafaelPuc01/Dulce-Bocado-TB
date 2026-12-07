@@ -309,11 +309,50 @@
             color: white;
             box-shadow: 0 4px 12px rgba(230, 126, 34, 0.3);
         }
+        .btn-advance {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
+        }
+        .btn-advance.stage-horneado { background: linear-gradient(135deg, #e67e22 0%, #f39c12 100%); box-shadow: 0 4px 12px rgba(230, 126, 34, 0.3); }
+        .btn-advance.stage-ensamblado { background: linear-gradient(135deg, #2980b9 0%, #3498db 100%); box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3); }
+        .btn-advance.stage-listo { background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%); box-shadow: 0 4px 12px rgba(155, 89, 182, 0.3); }
+        .btn-advance.stage-entregado { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3); }
 
         .filters { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
         .search-box { flex: 1; min-width: 200px; position: relative; }
         .search-box input { padding-left: 40px; }
         .search-box::before { content: "🔍"; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; opacity: 0.5; }
+
+        .history-notice {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.78rem;
+            color: var(--text-light);
+            margin-bottom: 14px;
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            background: var(--surface);
+            box-shadow: var(--neu-shadow-pressed);
+        }
+        .history-toggle-btn {
+            background: none;
+            border: 1px solid var(--primary-light);
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .history-toggle-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
 
         .week-banner {
             background: linear-gradient(135deg, rgba(240, 176, 105, 0.16) 0%, rgba(217, 119, 98, 0.16) 100%);
@@ -330,11 +369,39 @@
             color: var(--text);
         }
 
+        .week-day-divider {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 18px 0 10px 0;
+            padding: 8px 14px;
+            border-radius: 12px;
+            background: rgba(217, 119, 98, 0.12);
+            border-left: 4px solid var(--primary);
+            font-weight: 800;
+            font-size: 0.86rem;
+            color: var(--text);
+            text-transform: capitalize;
+        }
+        .week-day-divider:first-child {
+            margin-top: 4px;
+        }
+        .week-day-count {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: var(--surface);
+            padding: 2px 10px;
+            border-radius: 50px;
+            box-shadow: var(--neu-shadow-flat);
+            text-transform: none;
+        }
+
         .pedido-summary-card {
             background: var(--surface);
             border-radius: var(--radius-sm);
             padding: 14px 16px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             border: 1px solid var(--border-subtle);
             box-shadow: var(--neu-shadow-flat);
             display: flex;
@@ -410,22 +477,12 @@
             align-items: flex-end;
             gap: 4px;
         }
-        .summary-date-pill {
-            font-size: 0.72rem;
-            font-weight: 700;
-            color: var(--text-light);
-            background: var(--surface);
-            padding: 3px 9px;
-            border-radius: 50px;
-            box-shadow: var(--neu-shadow-pressed);
-            text-transform: capitalize;
-        }
         .summary-hour-pill {
             background: linear-gradient(135deg, #f0b069 0%, #d97762 100%);
             color: white;
-            padding: 4px 10px;
+            padding: 5px 11px;
             border-radius: 50px;
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             font-weight: 800;
             box-shadow: 0 2px 8px rgba(217, 119, 98, 0.3);
         }
@@ -436,6 +493,32 @@
             box-shadow: var(--neu-shadow-flat);
         }
         
+        /* Destacado visual de urgencia (<= 1 hora) */
+        .pedido-card.urgent-order {
+            border: 2px solid #e74c3c;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.16), var(--neu-shadow-flat);
+        }
+        .urgency-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: linear-gradient(135deg, #ff5252 0%, #d63031 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            margin-bottom: 8px;
+            box-shadow: 0 3px 10px rgba(214, 48, 49, 0.35);
+            animation: pulseUrgent 1.8s infinite;
+        }
+        @keyframes pulseUrgent {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
         .pedido-card::before {
             content: ''; position: absolute; top: 0; left: 0; width: 6px; height: 100%;
         }
@@ -450,31 +533,38 @@
         .pedido-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 800; color: var(--text); }
         .pedido-producto { color: var(--primary); font-weight: 700; font-size: 0.9rem; margin-top: 2px; }
         
-        .pedido-date {
-            background: linear-gradient(135deg, #f0b069 0%, #d97762 100%); color: white;
-            padding: 5px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: 700;
-            box-shadow: 0 3px 10px rgba(217, 119, 98, 0.3); display: inline-block; margin-bottom: 6px;
+        .schedule-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .pedido-date-pill {
+            background: var(--surface);
+            color: var(--text-light);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--neu-shadow-pressed);
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .pedido-hour-highlight {
+            background: linear-gradient(135deg, #f0b069 0%, #d97762 100%);
+            color: white;
+            padding: 5px 13px;
+            border-radius: 50px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            box-shadow: 0 3px 10px rgba(217, 119, 98, 0.35);
+            letter-spacing: 0.2px;
         }
 
         .status-badge {
             display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px;
             border-radius: 50px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
-        }
-        .status-select {
-            width: auto;
-            display: inline-block;
-            padding: 6px 14px;
-            border-radius: 50px;
-            font-size: 0.76rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            border: 1px solid rgba(0, 0, 0, 0.08);
-            box-shadow: var(--neu-shadow-flat);
-            cursor: pointer;
-            transition: all 0.25s ease;
-        }
-        .status-select:focus {
-            box-shadow: var(--neu-shadow-pressed);
         }
         .status-pendiente { background: rgba(241, 196, 15, 0.2); color: #d35400; }
         .status-horneado { background: rgba(230, 126, 34, 0.2); color: #d35400; }
@@ -494,11 +584,20 @@
             background: var(--surface); border-radius: var(--radius-sm); padding: 14px 18px;
             margin: 15px 0; box-shadow: var(--neu-shadow-pressed);
         }
+        .ticket-finance.paid-compact {
+            padding: 11px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
         .ticket-details {
             display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;
         }
         .ticket-item { font-size: 0.82rem; color: var(--text-light); }
         .ticket-item span { font-weight: 800; color: var(--text); font-size: 0.92rem; }
+        .paid-summary-text { font-size: 0.88rem; color: var(--text); font-weight: 700; }
+        .paid-pill { color: #27ae60; font-weight: 800; font-size: 0.86rem; }
         
         .progress-bar-container {
             width: 100%; height: 7px; background: var(--surface); border-radius: 10px;
@@ -509,14 +608,27 @@
             border-radius: 10px; transition: width 0.5s ease;
         }
 
+        .pedido-note-callout {
+            margin: 10px 0;
+            padding: 9px 13px;
+            border-radius: 12px;
+            background: rgba(230, 161, 92, 0.14);
+            border-left: 3.5px solid var(--accent-gold);
+            color: var(--text);
+            font-size: 0.86rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
         .pedido-images { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px; }
         .pedido-images img {
             width: 80px; height: 80px; object-fit: cover; border-radius: 12px;
             cursor: pointer; box-shadow: var(--neu-shadow-flat); transition: all 0.3s;
         }
         .pedido-images img:hover { transform: scale(1.08); }
-        .pedido-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+        .pedido-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; align-items: center; }
         .pedido-actions button, .pedido-actions a { padding: 8px 16px; font-size: 0.82rem; }
+        .btn-delete-safe { margin-left: auto; }
 
         .calendar-wrapper {
             width: 100%;
@@ -779,6 +891,10 @@
                         <button class="btn" onclick="app.clearFilters()"><span>🧹</span> Limpiar</button>
                         <button class="btn btn-primary" onclick="app.loadPedidos()"><span>🔄</span></button>
                     </div>
+                    <div class="history-notice" id="historyNotice">
+                        <span id="historyStatusText">⚡ Mostrando pedidos recientes y próximos (últimos 30 días en adelante)</span>
+                        <button type="button" class="history-toggle-btn" id="historyToggleBtn" onclick="app.toggleFullHistory()">📜 Cargar historial completo</button>
+                    </div>
                     <div id="pedidosList">
                         <div class="empty-state"><div class="loading-inline"></div><p style="margin-top:10px;color:var(--text-light);">Cargando pedidos...</p></div>
                     </div>
@@ -814,8 +930,8 @@
                     </div>
                     <div class="config-panel">
                         <h3 style="margin-bottom:10px;color:var(--primary);font-size:1rem;">Respaldo de Seguridad</h3>
-                        <p style="margin-bottom:10px;color:var(--text-light);font-size:0.82rem;">Descarga una copia local completa de tus datos.</p>
-                        <button class="btn" onclick="app.exportData()"><span>📥</span> Descargar Backup (JSON)</button>
+                        <p style="margin-bottom:10px;color:var(--text-light);font-size:0.82rem;">Descarga una copia local completa de todos tus pedidos (incluyendo historial completo).</p>
+                        <button class="btn" onclick="app.exportData()"><span>📥</span> Descargar Backup Completo (JSON)</button>
                     </div>
                 </div>
             </div>
@@ -868,6 +984,8 @@ const app = {
     pedidosPorFecha: {},
     viewMode: 'full', // 'full' | 'week'
     weekRange: null,  // { start: 'YYYY-MM-DD', end: 'YYYY-MM-DD' }
+    loadFullHistory: false,
+    urgencyTimer: null,
 
     init: function() {
         const savedUrl = localStorage.getItem('supabaseUrl');
@@ -896,6 +1014,12 @@ const app = {
         this.setDateMinAttribute();
         this.setupUnsavedChanges();
         this.setupSearchDebounce();
+
+        this.urgencyTimer = setInterval(() => {
+            if (document.getElementById('lista').classList.contains('active') && this.viewMode !== 'week') {
+                this.renderPedidos(this.filteredPedidos);
+            }
+        }, 60000);
     },
 
     getTodayLocalDate: function() {
@@ -909,6 +1033,12 @@ const app = {
         return this.getLocalDateString(tomorrow);
     },
 
+    getCutoffDateStr: function() {
+        const now = new Date();
+        const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
+        return this.getLocalDateString(cutoff);
+    },
+
     getThisWeekRange: function() {
         const now = new Date();
         const dayOfWeek = now.getDay(); // 0 = Domingo, 6 = Sábado
@@ -918,6 +1048,48 @@ const app = {
             start: this.getLocalDateString(start),
             end: this.getLocalDateString(end)
         };
+    },
+
+    getUrgencyInfo: function(p) {
+        if (!p || !p.fecha_entrega || !p.hora_entrega) return null;
+        if (p.estado === 'entregado' || p.estado === 'cancelado') return null;
+
+        const todayStr = this.getTodayLocalDate();
+        if (p.fecha_entrega !== todayStr) return null;
+
+        const [year, month, day] = p.fecha_entrega.split('-').map(Number);
+        const timeParts = p.hora_entrega.split(':').map(Number);
+        const hours = timeParts[0] || 0;
+        const minutes = timeParts[1] || 0;
+
+        const deliveryTime = new Date(year, month - 1, day, hours, minutes, 0);
+        const now = new Date();
+        const diffMs = deliveryTime.getTime() - now.getTime();
+        const diffMinutes = Math.round(diffMs / 60000);
+
+        if (diffMinutes < 0) {
+            return {
+                isUrgent: true,
+                label: `⚠️ Hora vencida (hace ${Math.abs(diffMinutes)} min)`
+            };
+        }
+        if (diffMinutes <= 60) {
+            return {
+                isUrgent: true,
+                label: diffMinutes === 0 ? '🔥 ¡Entrega ahora mismo!' : `🔥 ¡Entrega en ${diffMinutes} min!`
+            };
+        }
+        return null;
+    },
+
+    getNextStageInfo: function(estadoActual) {
+        const flow = {
+            'pendiente': { next: 'horneado', label: '🟠 A Horneado' },
+            'horneado': { next: 'ensamblado', label: '🔵 A Ensamblado' },
+            'ensamblado': { next: 'listo', label: '🟣 A Listo' },
+            'listo': { next: 'entregado', label: '🟢 Entregado' }
+        };
+        return flow[estadoActual] || null;
     },
 
     toggleTheme: function() {
@@ -1061,17 +1233,69 @@ const app = {
         }
     },
 
+    fetchAllPedidosPaginated: async function(applyCutoff = true) {
+        const batchSize = 900;
+        let allRows = [];
+        let from = 0;
+        let keepFetching = true;
+        const cutoffDate = this.getCutoffDateStr();
+
+        while (keepFetching) {
+            let query = this.supabaseClient
+                .from('pedidos')
+                .select('*')
+                .order('fecha_entrega', { ascending: true })
+                .order('hora_entrega', { ascending: true, nullsFirst: false })
+                .range(from, from + batchSize - 1);
+
+            if (applyCutoff) {
+                query = query.gte('fecha_entrega', cutoffDate);
+            }
+
+            const { data, error } = await query;
+            if (error) throw error;
+
+            if (data && data.length > 0) {
+                allRows = allRows.concat(data);
+                if (data.length < batchSize) {
+                    keepFetching = false;
+                } else {
+                    from += batchSize;
+                }
+            } else {
+                keepFetching = false;
+            }
+        }
+        return allRows;
+    },
+
+    toggleFullHistory: async function() {
+        this.loadFullHistory = !this.loadFullHistory;
+        this.updateHistoryNoticeUI();
+        await this.loadPedidos();
+    },
+
+    updateHistoryNoticeUI: function() {
+        const statusEl = document.getElementById('historyStatusText');
+        const btnEl = document.getElementById('historyToggleBtn');
+        if (!statusEl || !btnEl) return;
+
+        if (this.loadFullHistory) {
+            statusEl.textContent = `📚 Mostrando historial completo (${this.pedidos.length} pedidos en total)`;
+            btnEl.textContent = '⚡ Volver a vista rápida (30 días)';
+        } else {
+            statusEl.textContent = '⚡ Mostrando pedidos recientes y próximos (últimos 30 días en adelante)';
+            btnEl.textContent = '📜 Cargar historial completo';
+        }
+    },
+
     loadPedidos: async function() {
         if (this.isLoading) return;
         this.isLoading = true;
         try {
-            const { data, error } = await this.supabaseClient
-                .from('pedidos')
-                .select('*')
-                .order('fecha_entrega', { ascending: true })
-                .order('hora_entrega', { ascending: true, nullsFirst: false });
-            if (error) throw error;
+            const data = await this.fetchAllPedidosPaginated(!this.loadFullHistory);
             this.pedidos = data || [];
+            this.updateHistoryNoticeUI();
             this.preprocesarPedidosPorFecha();
             this.updateNavBadges();
             this.filterPedidos(false);
@@ -1229,7 +1453,13 @@ const app = {
         }
     },
 
-    onDateFilterChange: function() {
+    onDateFilterChange: async function() {
+        const fecha = document.getElementById('filterFecha').value;
+        if (fecha && fecha < this.getCutoffDateStr() && !this.loadFullHistory) {
+            this.loadFullHistory = true;
+            await this.loadPedidos();
+            return;
+        }
         this.viewMode = 'full';
         this.weekRange = null;
         this.updateWeekBanner();
@@ -1369,20 +1599,11 @@ const app = {
         return false;
     },
 
-    updateEstadoRapido: async function(id, nuevoEstado, selectEl) {
+    updateEstadoRapido: async function(id, nuevoEstado) {
         const pedido = this.pedidos.find(p => p.id === id);
         if (!pedido) return;
         const estadoAnterior = pedido.estado;
         if (estadoAnterior === nuevoEstado) return;
-
-        if (selectEl) {
-            selectEl.disabled = true;
-            selectEl.className = `status-select status-${nuevoEstado}`;
-        }
-        const cardEl = document.getElementById(`pedido-card-${id}`);
-        if (cardEl) {
-            cardEl.className = `pedido-card estado-${nuevoEstado}`;
-        }
 
         try {
             const { error } = await this.supabaseClient
@@ -1394,19 +1615,11 @@ const app = {
             pedido.estado = nuevoEstado;
             this.updateNavBadges();
             this.checkNotifications();
+            this.renderPedidos(this.filteredPedidos);
             this.showNotification(`Estado cambiado a ${this.formatEstado(nuevoEstado)}`);
         } catch (error) {
             console.error('Error actualizando estado:', error);
-            if (selectEl) {
-                selectEl.value = estadoAnterior;
-                selectEl.className = `status-select status-${estadoAnterior}`;
-            }
-            if (cardEl) {
-                cardEl.className = `pedido-card estado-${estadoAnterior}`;
-            }
             this.showNotification('Error al actualizar estado', 'error');
-        } finally {
-            if (selectEl) selectEl.disabled = false;
         }
     },
 
@@ -1483,7 +1696,6 @@ const app = {
             : `<div class="summary-thumb-placeholder">🧁</div>`;
 
         const horaTexto = p.hora_entrega ? `⏰ ${this.escapeHtml(p.hora_entrega)}` : '⏰ Sin hora';
-        const diaTexto = this.formatShortDay(p.fecha_entrega);
 
         return `
         <div class="pedido-summary-card estado-${this.escapeHtml(p.estado)}" onclick="app.viewPedido(${p.id})">
@@ -1493,7 +1705,6 @@ const app = {
                 <div class="summary-product">🧁 ${this.escapeHtml(p.tipo_producto)}</div>
             </div>
             <div class="summary-time">
-                <div class="summary-date-pill">${diaTexto}</div>
                 <div class="summary-hour-pill">${horaTexto}</div>
             </div>
         </div>`;
@@ -1510,7 +1721,7 @@ const app = {
             }).join('')}</div>`
             : '';
         const notasHtml = p.notas
-            ? `<div style="margin:8px 0;font-size:0.85rem;color:var(--text-light);font-style:italic;">📝 ${this.escapeHtml(p.notas)}</div>`
+            ? `<div class="pedido-note-callout">📝 ${this.escapeHtml(p.notas)}</div>`
             : '';
         const direccionHtml = p.direccion ? `<div style="font-size:0.85rem;margin-top:3px;">📍 ${this.escapeHtml(p.direccion)}</div>` : '';
 
@@ -1522,42 +1733,49 @@ const app = {
 
         let ticketFinanceHtml = '';
         if (precioVal > 0) {
-            const isPaid = pendienteVal <= 0;
-            ticketFinanceHtml = `
-            <div class="ticket-finance">
-                <div class="ticket-details">
-                    <div class="ticket-item">Total: <span>$${precioVal.toFixed(2)}</span></div>
-                    <div class="ticket-item">Anticipo: <span>$${anticipoVal.toFixed(2)}</span></div>
-                    <div class="ticket-item">
-                        ${isPaid 
-                            ? '<span style="color:#27ae60;">✓ Pagado</span>' 
-                            : 'Pendiente: <span style="color:#e74c3c;">$' + pendienteVal.toFixed(2) + '</span>'}
+            if (pendienteVal <= 0) {
+                ticketFinanceHtml = `
+                <div class="ticket-finance paid-compact">
+                    <div class="paid-summary-text">Total: $${precioVal.toFixed(2)}</div>
+                    <div class="paid-pill">✓ Pagado</div>
+                </div>`;
+            } else {
+                ticketFinanceHtml = `
+                <div class="ticket-finance">
+                    <div class="ticket-details">
+                        <div class="ticket-item">Total: <span>$${precioVal.toFixed(2)}</span></div>
+                        <div class="ticket-item">Anticipo: <span>$${anticipoVal.toFixed(2)}</span></div>
+                        <div class="ticket-item">Pendiente: <span style="color:#e74c3c;">$${pendienteVal.toFixed(2)}</span></div>
                     </div>
-                </div>
-                <div class="progress-bar-container">
-                    <div class="progress-bar-fill" style="width: ${percentPaid}%;"></div>
-                </div>
-            </div>`;
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" style="width: ${percentPaid}%;"></div>
+                    </div>
+                </div>`;
+            }
         }
 
         const liquidarBtnHtml = tienePendiente
             ? `<button class="btn btn-liquidar" onclick="app.liquidarPedido(${p.id})"><span>💰</span> Liquidó</button>`
             : '';
 
-        const estadosOpciones = [
-            { value: 'pendiente', label: '🟡 Pendiente' },
-            { value: 'horneado', label: '🟠 Horneado' },
-            { value: 'ensamblado', label: '🔵 Ensamblado' },
-            { value: 'listo', label: '🟣 Listo' },
-            { value: 'entregado', label: '🟢 Entregado' },
-            { value: 'cancelado', label: '🔴 Cancelado' }
-        ];
-        const selectOptionsHtml = estadosOpciones.map(opt =>
-            `<option value="${opt.value}" ${p.estado === opt.value ? 'selected' : ''}>${opt.label}</option>`
-        ).join('');
+        const nextStage = this.getNextStageInfo(p.estado);
+        const advanceBtnHtml = nextStage
+            ? `<button class="btn btn-advance stage-${nextStage.next}" onclick="app.updateEstadoRapido(${p.id}, '${nextStage.next}')">${nextStage.label} ➔</button>`
+            : '';
+
+        const urgency = this.getUrgencyInfo(p);
+        const urgentClass = urgency && urgency.isUrgent ? 'urgent-order' : '';
+        const urgentBadgeHtml = urgency && urgency.isUrgent
+            ? `<div class="urgency-badge">${this.escapeHtml(urgency.label)}</div>`
+            : '';
+
+        const hourBadgeHtml = p.hora_entrega
+            ? `<span class="pedido-hour-highlight">⏰ ${this.escapeHtml(p.hora_entrega)}</span>`
+            : '';
 
         return `
-        <div class="pedido-card estado-${this.escapeHtml(p.estado)}" id="pedido-card-${p.id}">
+        <div class="pedido-card estado-${this.escapeHtml(p.estado)} ${urgentClass}" id="pedido-card-${p.id}">
+            ${urgentBadgeHtml}
             <div class="pedido-header">
                 <div>
                     <div class="pedido-title">${this.escapeHtml(p.cliente)}</div>
@@ -1565,10 +1783,11 @@ const app = {
                     ${direccionHtml}
                 </div>
                 <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;">
-                    <div class="pedido-date">📅 ${this.formatDate(p.fecha_entrega)} ${this.escapeHtml(p.hora_entrega || '')}</div>
-                    <select class="status-select status-${this.escapeHtml(p.estado)}" aria-label="Cambiar estado" onchange="app.updateEstadoRapido(${p.id}, this.value, this)">
-                        ${selectOptionsHtml}
-                    </select>
+                    <div class="schedule-group">
+                        <span class="pedido-date-pill">📅 ${this.formatDate(p.fecha_entrega)}</span>
+                        ${hourBadgeHtml}
+                    </div>
+                    <span class="status-badge status-${this.escapeHtml(p.estado)}">${this.formatEstado(p.estado)}</span>
                 </div>
             </div>
             
@@ -1581,13 +1800,39 @@ const app = {
             ${tagsHtml}
             ${imagesHtml}
             <div class="pedido-actions">
+                ${advanceBtnHtml}
                 ${liquidarBtnHtml}
                 <button class="btn btn-success" onclick="app.editPedido(${p.id})"><span>✏️</span> Editar</button>
                 <button class="btn btn-primary" onclick="app.viewPedido(${p.id})"><span>👁️</span> Ver</button>
-                <button class="btn" onclick="app.duplicarPedido(${p.id})"><span>📋</span> Copiar</button>
-                <button class="btn btn-danger" onclick="app.confirmDelete(${p.id})"><span>🗑️</span></button>
+                <button class="btn btn-danger btn-delete-safe" onclick="app.confirmDelete(${p.id})"><span>🗑️</span></button>
             </div>
         </div>`;
+    },
+
+    renderWeekGrouped: function(items) {
+        const grouped = {};
+        const dayOrder = [];
+        for (const p of items) {
+            if (!grouped[p.fecha_entrega]) {
+                grouped[p.fecha_entrega] = [];
+                dayOrder.push(p.fecha_entrega);
+            }
+            grouped[p.fecha_entrega].push(p);
+        }
+
+        return dayOrder.map(dateStr => {
+            const dayItems = grouped[dateStr];
+            const headerTitle = this.formatWeekGroupHeader(dateStr);
+            const countLabel = dayItems.length === 1 ? '1 pedido' : `${dayItems.length} pedidos`;
+            const cardsHtml = dayItems.map(p => this.renderPedidoSummaryCard(p)).join('');
+            return `
+                <div class="week-day-divider">
+                    <span>📅 ${this.escapeHtml(headerTitle)}</span>
+                    <span class="week-day-count">${countLabel}</span>
+                </div>
+                ${cardsHtml}
+            `;
+        }).join('');
     },
 
     renderPedidos: function(pedidosToRender) {
@@ -1602,17 +1847,20 @@ const app = {
             document.getElementById('paginationContainer').style.display = 'none';
             return;
         }
+
+        if (this.viewMode === 'week') {
+            document.getElementById('paginationContainer').style.display = 'none';
+            container.innerHTML = this.renderWeekGrouped(pedidosToRender);
+            return;
+        }
+
         const totalPages = Math.ceil(pedidosToRender.length / this.itemsPerPage);
         if (this.currentPage > totalPages) this.currentPage = totalPages;
         const start = (this.currentPage - 1) * this.itemsPerPage;
         const end = start + this.itemsPerPage;
         const pageItems = pedidosToRender.slice(start, end);
 
-        if (this.viewMode === 'week') {
-            container.innerHTML = pageItems.map(p => this.renderPedidoSummaryCard(p)).join('');
-        } else {
-            container.innerHTML = pageItems.map(p => this.renderPedidoCard(p)).join('');
-        }
+        container.innerHTML = pageItems.map(p => this.renderPedidoCard(p)).join('');
 
         const pagination = document.getElementById('paginationContainer');
         if (totalPages > 1) {
@@ -1697,10 +1945,15 @@ const app = {
         return `${y}-${m}-${d}`;
     },
 
-    filterByDate: function(dateStr, btnTarget) {
+    filterByDate: async function(dateStr, btnTarget) {
         if (this.isFiltering) return;
         this.isFiltering = true;
         try {
+            if (dateStr && dateStr < this.getCutoffDateStr() && !this.loadFullHistory) {
+                this.loadFullHistory = true;
+                await this.loadPedidos();
+            }
+
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             
@@ -1729,9 +1982,15 @@ const app = {
         }
     },
 
-    changeMonth: function(delta) {
+    changeMonth: async function(delta) {
         this.currentMonth.setMonth(this.currentMonth.getMonth() + delta);
-        this.renderCalendar();
+        const viewDateStr = this.getLocalDateString(new Date(this.currentMonth.getFullYear(), this.currentMonth.getMonth(), 1));
+        if (viewDateStr < this.getCutoffDateStr() && !this.loadFullHistory) {
+            this.loadFullHistory = true;
+            await this.loadPedidos();
+        } else {
+            this.renderCalendar();
+        }
     },
 
     filterPedidos: function(resetPage = true) {
@@ -1783,7 +2042,7 @@ const app = {
             }).join('')}</div></div>`
             : '';
         const notasHtml = p.notas
-            ? `<div class="form-group"><label>Notas Especiales</label><div style="padding:12px;background:var(--surface);box-shadow:var(--neu-shadow-pressed);border-radius:12px;color:#e74c3c;font-size:0.88rem;">${this.escapeHtml(p.notas)}</div></div>`
+            ? `<div class="form-group"><label>Notas Especiales</label><div class="pedido-note-callout">${this.escapeHtml(p.notas)}</div></div>`
             : '';
         const direccionHtml = p.direccion
             ? `<div class="form-group"><label>Dirección de Entrega</label><div style="padding:12px;background:var(--surface);box-shadow:var(--neu-shadow-pressed);border-radius:12px;font-size:0.88rem;">${this.escapeHtml(p.direccion)}</div></div>`
@@ -1796,6 +2055,11 @@ const app = {
 
         const liquidarModalBtn = tienePendiente
             ? `<button class="btn btn-liquidar" onclick="app.liquidarPedido(${p.id})"><span>💰</span> Liquidó</button>`
+            : '';
+
+        const nextStage = this.getNextStageInfo(p.estado);
+        const advanceModalBtn = nextStage
+            ? `<button class="btn btn-advance stage-${nextStage.next}" onclick="app.updateEstadoRapido(${p.id}, '${nextStage.next}');app.closeModal();">${nextStage.label} ➔</button>`
             : '';
 
         document.getElementById('modalBody').innerHTML = `
@@ -1822,6 +2086,7 @@ const app = {
             ${tagsHtml}
             ${imagesHtml}
             <div style="margin-top:22px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                ${advanceModalBtn}
                 ${liquidarModalBtn}
                 <button class="btn" onclick="app.closeModal()">Cerrar</button>
                 <button class="btn btn-success" onclick="app.closeModal();app.editPedido(${p.id})"><span>✏️</span> Editar</button>
@@ -1868,35 +2133,6 @@ const app = {
         window.scrollTo(0, 0);
     },
 
-    duplicarPedido: function(id) {
-        const p = this.pedidos.find(ped => ped.id === id);
-        if (!p) return;
-        this.editingId = null;
-        this.setDateMinAttribute();
-        document.getElementById('cliente').value = p.cliente;
-        document.getElementById('telefono').value = p.telefono;
-        this.formatPhone(document.getElementById('telefono'));
-        document.getElementById('tipoProducto').value = p.tipo_producto;
-        document.getElementById('fechaEntrega').value = '';
-        document.getElementById('horaEntrega').value = p.hora_entrega || '';
-        document.getElementById('precio').value = p.precio || '';
-        document.getElementById('anticipo').value = '';
-        document.getElementById('estado').value = 'pendiente';
-        document.getElementById('direccion').value = p.direccion || '';
-        document.getElementById('descripcion').value = p.descripcion;
-        document.getElementById('notas').value = p.notas || '';
-        document.getElementById('tags').value = p.tags ? p.tags.join(', ') : '';
-        this.updateTagsPreview(document.getElementById('tags').value);
-        this.tempImages = [];
-        this.existingImages = [];
-        document.getElementById('imagePreview').innerHTML = '';
-        document.getElementById('formTitle').textContent = 'Duplicar Pedido';
-        document.getElementById('submitBtn').innerHTML = '<span>💾</span> Guardar Pedido';
-        this.showSection('nuevo', document.querySelectorAll('.nav-btn')[0]);
-        this.showNotification('Pedido duplicado. Ajusta la fecha y guarda. 📋');
-        window.scrollTo(0, 0);
-    },
-
     confirmDelete: async function(id) {
         if (!confirm('¿Eliminar este pedido permanentemente?')) return;
         try {
@@ -1909,15 +2145,24 @@ const app = {
         }
     },
 
-    exportData: function() {
-        const dataStr = JSON.stringify(this.pedidos, null, 2);
-        const dataBlob = new Blob([dataStr], { type: 'application/json' });
-        const url = URL.createObjectURL(dataBlob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `dulce_bocado_backup_${this.getTodayLocalDate()}.json`;
-        link.click();
-        this.showNotification('Copia descargada 📥');
+    exportData: async function() {
+        this.showLoadingOverlay('Generando respaldo completo...');
+        try {
+            const allData = await this.fetchAllPedidosPaginated(false);
+            const dataStr = JSON.stringify(allData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `dulce_bocado_backup_${this.getTodayLocalDate()}.json`;
+            link.click();
+            this.showNotification(`Copia descargada (${allData.length} pedidos) 📥`);
+        } catch (error) {
+            console.error('Error exportando:', error);
+            this.showNotification('Error al descargar respaldo', 'error');
+        } finally {
+            this.hideLoadingOverlay();
+        }
     },
 
     showSyncIndicator: function() {
@@ -1942,6 +2187,18 @@ const app = {
         const [year, month, day] = dateStr.split('-').map(Number);
         const date = new Date(year, month - 1, day);
         return date.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+    },
+
+    formatWeekGroupHeader: function(dateStr) {
+        if (!dateStr) return '';
+        const todayStr = this.getTodayLocalDate();
+        const tomorrowStr = this.getTomorrowLocalDate();
+        const [year, month, day] = dateStr.split('-').map(Number);
+        const date = new Date(year, month - 1, day);
+        const fullDate = date.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+        if (dateStr === todayStr) return `Hoy — ${fullDate}`;
+        if (dateStr === tomorrowStr) return `Mañana — ${fullDate}`;
+        return fullDate;
     },
 
     formatEstado: function(estado) {
