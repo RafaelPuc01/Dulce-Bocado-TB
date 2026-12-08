@@ -259,11 +259,32 @@
         .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
 
         .image-upload {
-            border: 2px dashed var(--primary-light); border-radius: var(--radius-sm); padding: 28px;
+            border: 2px dashed var(--primary-light); border-radius: var(--radius-sm); padding: 24px 18px;
             text-align: center; cursor: pointer; transition: all 0.3s; background: var(--surface);
             box-shadow: var(--neu-shadow-flat);
         }
+        .image-upload.drag-over {
+            border-color: var(--primary);
+            background: rgba(217, 119, 98, 0.12);
+            box-shadow: var(--neu-shadow-pressed);
+            transform: scale(0.99);
+        }
         .image-upload:active { box-shadow: var(--neu-shadow-pressed); }
+        .upload-actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .btn-camera-quick {
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #f0b069 0%, #d97762 100%);
+            color: white;
+            box-shadow: 0 3px 10px rgba(217, 119, 98, 0.3);
+        }
         .image-preview {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 10px; margin-top: 14px;
         }
@@ -870,9 +891,9 @@
     <div class="container">
         <header>
             <div class="header-brand">
-                <div class="brand-badge">AGENDA</div>
-                <div class="logo">Dulce Bocado TB</div>
-                <div class="tagline">Gestión de Pedidos</div>
+                <div class="brand-badge">Repostería fina</div>
+                <div class="logo">Agenda-Dulce Bocado TB</div>
+                <div class="tagline">Gestión de Pedidos Especiales</div>
             </div>
             <div class="top-bar-controls">
                 <div id="connectionStatus" class="connection-status status-disconnected">
@@ -885,7 +906,7 @@
 
         <div id="welcomeScreen" class="welcome-screen" style="display:none;">
             <div class="welcome-logo">Agenda-Dulce Bocado TB</div>
-            <div class="welcome-subtitle">Tu organizador de pedidos</div>
+            <div class="welcome-subtitle">Tu organizador de pedidos inteligente</div>
             <div class="welcome-features">
                 <div class="welcome-feature">
                     <div class="welcome-feature-icon">📅</div>
@@ -978,12 +999,25 @@
                         </div>
                         <div class="form-group">
                             <label>Fotos de Referencia / Modelo</label>
-                            <div class="image-upload" onclick="document.getElementById('imagenes').click()">
+                            <div
+                                id="imageDropZone"
+                                class="image-upload"
+                                onclick="document.getElementById('imagenes').click()"
+                                ondragover="app.handleDragOver(event)"
+                                ondragleave="app.handleDragLeave(event)"
+                                ondrop="app.handleDrop(event)"
+                            >
                                 <div style="font-size:2.2rem;margin-bottom:6px;">📷</div>
-                                <div style="font-weight:700;color:var(--text);margin-bottom:2px;font-size:0.88rem;">Haz clic para adjuntar imágenes</div>
-                                <div style="font-size:0.78rem;color:var(--text-light);">Compresión automática incluida</div>
+                                <div style="font-weight:700;color:var(--text);margin-bottom:2px;font-size:0.88rem;">Arrastra fotos aquí o haz clic para elegir</div>
+                                <div style="font-size:0.78rem;color:var(--text-light);">Galería múltiple o cámara desde móvil • Compresión automática</div>
+                                <div class="upload-actions-row" onclick="event.stopPropagation()">
+                                    <button type="button" class="btn btn-camera-quick" onclick="document.getElementById('camaraFoto').click()">
+                                        <span>📸</span> Tomar foto
+                                    </button>
+                                </div>
                             </div>
                             <input type="file" id="imagenes" multiple accept="image/*" style="display:none;" onchange="app.previewImages(this)">
+                            <input type="file" id="camaraFoto" accept="image/*" capture="environment" style="display:none;" onchange="app.previewImages(this)">
                             <div class="image-preview" id="imagePreview"></div>
                         </div>
                         <div style="display:flex;gap:12px;margin-top:20px;">
@@ -1589,22 +1623,62 @@ const app = {
         this.filterPedidos();
     },
 
-    previewImages: function(input) {
+    handleDragOver: function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const zone = document.getElementById('imageDropZone');
+        if (zone) zone.classList.add('drag-over');
+    },
+
+    handleDragLeave: function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const zone = document.getElementById('imageDropZone');
+        if (zone && !zone.contains(e.relatedTarget)) {
+            zone.classList.remove('drag-over');
+        }
+    },
+
+    handleDrop: function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const zone = document.getElementById('imageDropZone');
+        if (zone) zone.classList.remove('drag-over');
+
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) {
+            const imageFiles = Array.from(files).filter(f => f.type && f.type.startsWith('image/'));
+            if (imageFiles.length === 0) {
+                this.showNotification('Solo se permiten archivos de imagen', 'error');
+                return;
+            }
+            this.addImageFiles(imageFiles);
+            this.hasUnsavedChanges = true;
+        }
+    },
+
+    addImageFiles: function(fileList) {
         const preview = document.getElementById('imagePreview');
+        if (!fileList || fileList.length === 0) return;
+
+        Array.from(fileList).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                this.tempImages.push({ file: file, preview: e.target.result, isNew: true });
+                const div = document.createElement('div');
+                div.className = 'image-preview-item';
+                const safeSrc = this.escapeHtml(e.target.result);
+                div.innerHTML = `<img src="${safeSrc}" onclick="app.showImageModal('${safeSrc}')">
+                    <button type="button" class="remove-image" onclick="app.removeTempImage(this)">×</button>`;
+                preview.appendChild(div);
+            };
+            reader.readAsDataURL(file);
+        });
+    },
+
+    previewImages: function(input) {
         if (input.files && input.files.length > 0) {
-            Array.from(input.files).forEach(file => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    this.tempImages.push({ file: file, preview: e.target.result, isNew: true });
-                    const div = document.createElement('div');
-                    div.className = 'image-preview-item';
-                    const safeSrc = this.escapeHtml(e.target.result);
-                    div.innerHTML = `<img src="${safeSrc}" onclick="app.showImageModal('${safeSrc}')">
-                        <button type="button" class="remove-image" onclick="app.removeTempImage(this)">×</button>`;
-                    preview.appendChild(div);
-                };
-                reader.readAsDataURL(file);
-            });
+            this.addImageFiles(input.files);
         }
         input.value = '';
     },
@@ -2363,3 +2437,4 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 </body>
 </html>
+
